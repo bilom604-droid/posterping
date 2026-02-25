@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Posterpign by BabyDukStudios</title>
+
+<style>
+body{
+    font-family: Arial, sans-serif;
+    background:#000;
+    color:#f5f5f5;
+    margin:0;
+}
+
+/* HEADER */
+header{
+    background:#111;
+    padding:20px;
+    text-align:center;
+    font-size:28px;
+    font-weight:bold;
+    color:#ffcc00;
+    border-bottom:3px solid #ffcc00;
+}
+
+/* LOGIN */
+#loginBox{
+    text-align:center;
+    padding:20px;
+    background:#0d0d0d;
+    border-bottom:1px solid #222;
+}
+
+#loginBox input{
+    padding:8px;
+    margin:5px;
+    border:none;
+    border-radius:5px;
+}
+
+#loginBox button{
+    padding:8px 12px;
+    background:#ffcc00;
+    border:none;
+    cursor:pointer;
+    font-weight:bold;
+}
+
+.container{ padding:20px; }
+
+.posters{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+    gap:20px;
+}
+
+.poster{
+    background:#111;
+    border:1px solid #222;
+    border-radius:10px;
+    padding:15px;
+    text-align:center;
+    transition:.3s;
+}
+
+.poster:hover{
+    transform:scale(1.05);
+    border:1px solid #ffcc00;
+}
+
+.poster img{
+    width:100%;
+    border-radius:6px;
+}
+
+/* BOTONES */
+.addBtn{
+    background:#ffcc00;
+    color:black;
+    padding:8px;
+    border:none;
+    border-radius:5px;
+    cursor:pointer;
+    font-weight:bold;
+}
+
+.removeBtn{
+    background:#333;
+    color:white;
+    border:none;
+    padding:5px 8px;
+    cursor:pointer;
+}
+
+/* CARRITO */
+#cart{
+    margin-top:30px;
+    background:#0d0d0d;
+    padding:20px;
+    border-radius:10px;
+    border:1px solid #222;
+}
+
+.cartItem{
+    display:flex;
+    justify-content:space-between;
+    margin-bottom:8px;
+}
+
+.totalBox{
+    margin-top:15px;
+    font-weight:bold;
+    color:#ffcc00;
+}
+
+.payBtn{
+    background:#ffcc00;
+    color:black;
+    width:100%;
+    padding:10px;
+    border:none;
+    font-weight:bold;
+    cursor:pointer;
+}
+
+footer{
+    text-align:center;
+    padding:15px;
+    margin-top:40px;
+    background:#111;
+    border-top:2px solid #ffcc00;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+POSTERPIGN™  
+<br>
+<small style="font-size:14px;">by BabyDukStudios</small>
+</header>
+
+<!-- LOGIN -->
+<div id="loginBox">
+<input type="text" id="user" placeholder="Usuario">
+<input type="password" id="pass" placeholder="Contraseña">
+<button onclick="login()">Iniciar Sesión</button>
+<p id="loginMsg"></p>
+</div>
+
+<div class="container">
+
+<h2 style="color:#ffcc00;">Catálogo</h2>
+
+<div class="posters">
+
+<div class="poster">
+<img src="poster1.jpg" alt="">
+<h3>El Último Robot</h3>
+<p>$8</p>
+<button class="addBtn" onclick="addToCart('El Último Robot',8)">Agregar</button>
+</div>
+
+<div class="poster">
+<img src="poster2.jpg" alt="">
+<h3>Sombras del Vacío</h3>
+<p>$10</p>
+<button class="addBtn" onclick="addToCart('Sombras del Vacío',10)">Agregar</button>
+</div>
+
+<div class="poster">
+<img src="poster3.jpg" alt="">
+<h3>Amor en Marte</h3>
+<p>$7</p>
+<button class="addBtn" onclick="addToCart('Amor en Marte',7)">Agregar</button>
+</div>
+
+</div>
+
+<div id="cart">
+<h2>🛒 Carrito</h2>
+<div id="cartItems"></div>
+<div class="totalBox">
+Total: $<span id="total">0</span>
+</div>
+<button class="payBtn" onclick="pay()">Pagar con Tarjeta</button>
+</div>
+
+</div>
+
+<footer>
+© 2026 BabyDukStudios | Plataforma en crecimiento
+</footer>
+
+<script>
+
+/* LOGIN SIMPLE */
+function login(){
+let user=document.getElementById("user").value;
+let pass=document.getElementById("pass").value;
+
+if(user==="admin" && pass==="1234"){
+document.getElementById("loginMsg").innerText="Bienvenido "+user;
+document.getElementById("loginMsg").style.color="#ffcc00";
+}else{
+document.getElementById("loginMsg").innerText="Datos incorrectos";
+document.getElementById("loginMsg").style.color="red";
+}
+}
+
+/* CARRITO */
+let cart = JSON.parse(localStorage.getItem("cart")) || [];
+
+function saveCart(){
+localStorage.setItem("cart", JSON.stringify(cart));
+}
+
+function renderCart(){
+let cartItems = document.getElementById("cartItems");
+cartItems.innerHTML="";
+let total=0;
+
+cart.forEach((item,index)=>{
+total+=item.price;
+
+cartItems.innerHTML += `
+<div class="cartItem">
+${item.name} - $${item.price}
+<button class="removeBtn" onclick="removeItem(${index})">X</button>
+</div>
+`;
+});
+
+document.getElementById("total").innerText=total;
+}
+
+function addToCart(name,price){
+cart.push({name,price});
+saveCart();
+renderCart();
+}
+
+function removeItem(index){
+cart.splice(index,1);
+saveCart();
+renderCart();
+}
+
+function pay(){
+if(cart.length===0){
+alert("Tu carrito está vacío");
+return;
+}
+
+let card = prompt("Ingresa número de tarjeta (simulación)");
+if(!card || card.length<12){
+alert("Tarjeta inválida");
+return;
+}
+
+alert("Pago aprobado ✔");
+cart=[];
+saveCart();
+renderCart();
+}
+
+renderCart();
+
+</script>
+
+</body>
+</html>
